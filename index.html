@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>勤務表 作成</title>
+<meta name="theme-color" content="#1C1E21">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="勤務表">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
@@ -89,6 +95,7 @@ select,input[type=date],input[type=text]{min-height:44px;padding:0 10px;border:1
   <div class="row1">
     <h1>勤務表</h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="installBtn" hidden>ホーム画面に追加</button>
       <div class="seg" role="group" aria-label="形態"><button data-act="mode" data-v="multi">複数人</button><button data-act="mode" data-v="single">一人用</button></div>
       <button data-act="undo" id="undo">元に戻す</button>
     </div>
@@ -314,6 +321,16 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('sheet').hidde
 render();
 (async()=>{try{if(window.claude&&typeof claude.use==='function')DL=await claude.use('downloads')}catch(e){DL=null}})();
 }
+</script>
+<script>
+/* PWA：ホーム画面に追加すると、電波のないところでもアイコンから開ける */
+(function(){
+  var b=document.getElementById('installBtn'), dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;if(b)b.hidden=false});
+  if(b)b.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function(){dp=null;b.hidden=true})});
+  window.addEventListener('appinstalled',function(){if(b)b.hidden=true});
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
 </script>
 </body>
 </html>
